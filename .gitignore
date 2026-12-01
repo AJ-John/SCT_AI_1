@@ -1,0 +1,38 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.env
+.venv/
+.venv-*/
+venv/
+env/
+
+# Secrets
+.streamlit/secrets.toml
+
+# Local documents and generated artifacts
+*.pdf
+exports/
+
+# Model and application caches
+.cache/
+huggingface_cache/
+.huggingface/
+
+# Python environment files
+.python-version
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

@@ -140,3 +140,5 @@ Assistant (AIML) at the Indian Institute of Science.
 ## License
 
 [Apache-2.0](LICENSE)
+# SCT_AI_1
+AI Engineering Internship – Task 1

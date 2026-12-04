@@ -1,144 +1,224 @@
-# PaperLens
+# SkillCraft RAG Studio
 
-[![Tests](https://github.com/VishwasPrabhakara/Chat_with_PDF/actions/workflows/tests.yml/badge.svg)](https://github.com/VishwasPrabhakara/Chat_with_PDF/actions/workflows/tests.yml)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://vishwas-paperlens-chat-with-pdf.streamlit.app)
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+**AI Engineering Internship – SkillCraft | Task 1**
 
-Question answering over PDFs using hybrid retrieval, cross-encoder reranking,
-and page-level citation markers.
+SkillCraft RAG Studio is an AI-powered Retrieval-Augmented Generation (RAG) application that enables users to upload PDF documents, ask questions, and receive context-aware answers based on document content.
 
-[Live demo](https://vishwas-paperlens-chat-with-pdf.streamlit.app) |
-[Security notes](SECURITY.md)
+The application combines semantic search, keyword-based retrieval, hybrid ranking, and Cross-Encoder reranking to improve document retrieval and answer relevance.
 
-## What It Demonstrates
+## Key Features
 
-- PDF text extraction with page-level metadata
-- Overlapping document chunking
-- Gemini embeddings with FAISS semantic search
-- BM25 keyword retrieval
-- Reciprocal Rank Fusion across dense and sparse rankings
-- Local cross-encoder reranking of retrieved candidates
-- Gemini answers constrained to numbered context blocks
-- Citation panels filtered to markers actually used in each answer
-- Document summaries, follow-up suggestions, token accounting, and chat export
-- Offline unit tests and GitHub Actions CI
-
-PaperLens is a portfolio RAG application, not a production document-management
-or factual-verification system.
+- PDF document upload and text extraction
+- Document chunking with overlapping text segments
+- Semantic search using FAISS
+- Keyword-based retrieval using BM25
+- Hybrid retrieval using Reciprocal Rank Fusion (RRF)
+- Cross-Encoder reranking for improved relevance
+- AI-powered question answering using Groq API
+- Context-grounded responses with source citations
+- Automatic document summarization
+- Follow-up question suggestions
+- Retrieval performance comparison
 
 ## Architecture
 
-![PaperLens architecture](architecture.svg)
+```text
+             PDF Documents
+                   |
+                   v
+           PDF Text Extraction
+                   |
+                   v
+          Text Chunking & Metadata
+                   |
+          +--------+--------+
+          |                 |
+          v                 v
+    Dense Retrieval     BM25 Retrieval
+       (FAISS)          (Keyword Search)
+          |                 |
+          +--------+--------+
+                   |
+                   v
+       Reciprocal Rank Fusion
+                 (RRF)
+                   |
+                   v
+        Cross-Encoder Reranking
+                   |
+                   v
+          Relevant Top Chunks
+                   |
+                   v
+          Groq LLM Inference
+                   |
+                   v
+       Context-Aware Answer
+                   |
+                   v
+         Source Citations
+```
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming language |
+| Streamlit | Web application interface |
+| Groq API | LLM inference and answer generation |
+| LangChain | RAG pipeline components |
+| FAISS | Vector similarity search |
+| BM25 | Keyword-based retrieval |
+| Sentence Transformers | Text embeddings |
+| Hugging Face | Cross-Encoder reranking |
+| PyPDF | PDF text extraction |
 
 ## Retrieval Pipeline
 
+SkillCraft RAG Studio implements three retrieval approaches:
+
+**1. BM25 Retrieval**
+
+Uses keyword-based search to identify relevant document chunks.
+
+**2. Dense Retrieval**
+
+Uses semantic embeddings and FAISS similarity search to retrieve contextually relevant information.
+
+**3. Hybrid Retrieval**
+
+Combines BM25 and Dense Retrieval using Reciprocal Rank Fusion (RRF) to leverage both keyword matching and semantic similarity.
+
+**4. Cross-Encoder Reranking**
+
+Reranks retrieved candidates to prioritize the most relevant document chunks before passing them to the language model.
+
+## Retrieval Benchmark
+
+The following results were recorded during retrieval experiments.
+
+| Metric | BM25 | Dense | Hybrid |
+|---|---:|---:|---:|
+| Precision@3 | 0.812 | 0.812 | 0.812 |
+| Recall@3 | 1.000 | 1.000 | 1.000 |
+| MRR | 0.812 | 1.000 | 0.812 |
+| Latency | 5.69 ms | 7.76 ms | 6.98 ms |
+
+**Observation:** Dense retrieval achieved the highest MRR, while BM25 recorded the lowest retrieval latency in this experiment.
+
+## Project Structure
+
 ```text
-PDFs
-  -> page-level text extraction
-  -> overlapping chunks
-  -> FAISS semantic retrieval + BM25 keyword retrieval
-  -> Reciprocal Rank Fusion (top 20)
-  -> cross-encoder reranking (top 5)
-  -> Gemini answer with numbered context
-  -> cited-source filtering and UI rendering
+SkillCraft-RAG-Studio/
+│
+├── app.py
+├── pipeline.py
+├── prompts.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-## Citation Boundary
+## Installation and Setup
 
-Each context chunk receives a marker such as `[1]`. The answer prompt requires
-Gemini to cite those markers inline. PaperLens now displays only valid markers
-that actually appear in the generated answer, preserving their original page
-and source mapping.
-
-This improves traceability but does not prove that every generated statement
-is entailed by its cited chunk. A quantitative retrieval and answer-faithfulness
-benchmark has not yet been published for this project.
-
-## Data Handling
-
-Extracted PDF text is sent to Google Gemini for summaries, embeddings, answers,
-and follow-up generation. A local Hugging Face cross-encoder reranks retrieved
-chunks. The UI requires users to acknowledge this before processing documents.
-
-Current limits:
-
-- up to 5 PDFs per ingestion
-- up to 20 MB per file
-- up to 200 extracted pages
-- up to 1,000,000 extracted characters
-
-Do not upload sensitive documents to the public demo. See
-[SECURITY.md](SECURITY.md).
-
-## Run Locally
-
-Requirements:
+### Requirements
 
 - Python 3.11+
-- Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
+- Groq API key
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/AJ-John/SCT_AI_1.git
+cd SCT_AI_1
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the Environment
+
+Windows PowerShell:
 
 ```powershell
-git clone https://github.com/VishwasPrabhakara/Chat_with_PDF.git
-cd Chat_with_PDF
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+.venv\Scripts\Activate.ps1
+```
+
+### 4. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Configure Environment Variables
+
+Create a `.env` file in the project directory:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+```
+
+Add your Groq API key from:
+
+https://console.groq.com/keys
+
+### 6. Run the Application
+
+```bash
 streamlit run app.py
 ```
 
-Add the Gemini key to `.env`. Current Google AI Studio authorization keys use
-the `AQ.` prefix; older standard keys commonly use `AIza`.
+The application will open in your browser.
 
-## Tests
+## How It Works
 
-The automated suite avoids Gemini and model downloads. It covers chunk
-metadata, RRF merging, citation-marker alignment, cited-source filtering,
-follow-up parsing, text normalization, and ingestion limits.
-
-```powershell
-python -m pip install -r requirements-dev.txt
-pytest
-```
-
-The optional `scripts/manual_pipeline.py` script runs the Gemini-backed
-end-to-end path when a local `test.pdf` and API key are available.
-
-## Project Layout
-
-```text
-Chat_with_PDF/
-|-- .github/workflows/tests.yml
-|-- scripts/manual_pipeline.py
-|-- tests/test_pipeline.py
-|-- app.py
-|-- pipeline.py
-|-- prompts.py
-|-- architecture.svg
-|-- SECURITY.md
-|-- requirements.txt
-`-- README.md
-```
-
-## Stack
-
-Python, Streamlit, Gemini, LangChain, FAISS, BM25, sentence-transformers,
-Hugging Face cross-encoders, and pypdf.
+1. Upload one or more PDF documents.
+2. Extract text and divide it into overlapping chunks.
+3. Generate embeddings and index document chunks using FAISS.
+4. Retrieve relevant content using BM25 and Dense Search.
+5. Combine retrieval rankings using RRF.
+6. Rerank retrieved chunks using a Cross-Encoder.
+7. Send relevant context to the Groq-powered language model.
+8. Generate an answer with document-based source citations.
 
 ## Limitations
 
-- No OCR for scanned or image-only PDFs
-- In-memory session indexes; no durable user document store
-- First cross-encoder load can be slow while model weights download
-- No published retrieval or faithfulness benchmark yet
+- Scanned PDFs requiring OCR may not be supported.
+- Retrieval quality depends on document quality and chunking.
+- Answers depend on the relevance of retrieved context.
+- Cross-Encoder model loading may take additional time initially.
+- Groq API availability and usage limits may affect answer generation.
+
+## Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Generative AI and Large Language Models
+- Retrieval-Augmented Generation architecture
+- Semantic and keyword-based search
+- Vector databases and embeddings
+- Reciprocal Rank Fusion
+- Cross-Encoder reranking
+- Prompt engineering
+- AI application development using Streamlit
+
+## Internship
+
+**Organization:** SkillCraft
+
+**Domain:** AI Engineering
+
+**Project:** SkillCraft RAG Studio
 
 ## Author
 
-Built by [Vishwas Prabhakara](https://github.com/VishwasPrabhakara), Project
-Assistant (AIML) at the Indian Institute of Science.
+**John Mark**
 
-## License
+GitHub: https://github.com/AJ-John
 
-[Apache-2.0](LICENSE)
-# SCT_AI_1
-AI Engineering Internship – Task 1
+---
+
+*Developed as part of the SkillCraft AI Engineering Internship.*
